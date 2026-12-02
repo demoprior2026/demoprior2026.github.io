@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="DemoPrior: Learning a One-Shot Demo-to-Action Policy for Unseen Robot Tasks.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DemoPrior: Learning a One-Shot Demo-to-Action Policy for Unseen Robot Tasks</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script defer src="./static/js/index.js"></script>
+</head>
+<body>
+
+
+<!-- Paper info. -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-2 publication-title">
+            <span class="method-color">DemoPrior</span>: Learning a One-Shot<br>
+            <span>Demo-to-Action Policy for Unseen Robot Tasks</span>
+          </h1>
+          <!-- Authors. To add a homepage link, wrap a name in <a href="...">...</a>. -->
+          <div class="is-size-4 publication-authors">
+            <span class="author-block">Minghao Liu</span>
+            <span class="author-block">Xueyi Zhang</span>
+            <span class="author-block">Hrishika Bista</span>
+            <span class="author-block">Kai Wang</span>
+          </div>
+          <div class="is-size-4 publication-authors">
+            <span class="author-block">Tianyi Wang</span>
+            <span class="author-block">Jielong Cheng</span>
+            <span class="author-block">Lei Li<sup>*</sup></span>
+            <span class="author-block">Xun Zhao<sup>*</sup></span>
+          </div>
+          <div class="is-size-4 publication-authors affiliation">
+            <span class="author-block">University of Virginia</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- PDF Link. TODO: replace "#" with the paper PDF URL. -->
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <!-- arXiv Link. TODO: replace "#" with the arXiv abstract URL. -->
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              <!-- Video Link: jumps to the video on this page. -->
+              <span class="link-block">
+                <a href="#video" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-film"></i></span>
+                  <span>Video</span>
+                </a>
+              </span>
+              <!-- Code Link. TODO: replace "#" with the code repository URL. -->
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Teaser. -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <video id="teaser" class="ratio-16x9" autoplay muted loop playsinline preload="auto"
+             poster="./static/images/teaser_poster.jpg">
+        <source src="./static/videos/teaser.mp4" type="video/mp4">
+      </video>
+      <h2 class="subtitle has-text-centered">
+        We propose DemoPrior, a one-shot video-to-action approach that learns a vision-language-action (VLA) policy to imitate unseen manipulation tasks from a single demonstration video. Existing approaches either learn adaptation mechanisms whose generalization remains tied to the tasks and variations covered during training, or use a test-time demonstration mainly as a weak conditioning signal or trajectory initialization. We instead learn a transferable demo-to-action policy that generalizes to unseen tasks from a single demonstration, without task-specific policy updates.
+      </h2>
+    </div>
+  </div>
+</section>
+
+
+<!-- Narrated video. -->
+<section class="section section-grey" id="video">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Video</h2>
+    <!-- YouTube video: replace VIDEO_ID in the src below with the ID from the YouTube link
+         (for https://www.youtube.com/watch?v=abc123XYZ the ID is abc123XYZ). -->
+    <div class="publication-video">
+      <iframe src="https://www.youtube.com/embed/VIDEO_ID"
+              title="DemoPrior video" frameborder="0"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+
+<!-- How it works. -->
+<section class="section" id="method">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">How It Works</h2>
+    <img src="./static/images/method_overview.jpg" class="method-figure"
+         alt="Overview of DemoPrior: scene grounding, task-relative transfer and structured refinement."/>
+    <p class="figure-caption">
+      We introduce DemoPrior, which extracts task-relevant semantic information and motion trajectories from a single demonstration video through scene grounding (left). The extracted structure is transferred to the current scene to construct an action draft (middle). A VLA backbone learns a generalizable demonstration-to-action policy by refining the action draft into executable actions. The draft trust level &tau;<sup>*</sup> balances the preservation of demonstration-derived structure and execution-specific corrections, while closed-loop feedback continuously updates the action draft (right).
+    </p>
+    <video class="anim-video gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/method_animation.mp4" type="video/mp4"></video>
+  </div>
+</section>
+
+
+<!-- One-shot demonstration -> real-world execution. -->
+<section class="section section-grey" id="demonstrations">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Real-World Deployment</h2>
+    <div class="video-tabs" id="demo">
+      <div class="tabs is-centered is-boxed">
+        <ul>
+          <li class="is-active" data-target="demo-human"><a>Human video</a></li>
+          <li data-target="demo-ai"><a>AI-generated video</a></li>
+          <li data-target="demo-sim"><a>Simulation video</a></li>
+          <li data-target="demo-robot"><a>Real-robot video</a></li>
+        </ul>
+      </div>
+      <div class="video-content sync-group is-active" id="demo-human">
+        <div class="columns is-mobile is-variable is-2 pair-videos">
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_human_cube_plate_demo.mp4" type="video/mp4"></video></div>
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_human_cube_plate_exec.mp4" type="video/mp4"></video></div>
+        </div>
+        <p class="pair-task has-text-centered">&ldquo;Pick up the black cube and place it in the plate&rdquo;</p>
+        <div class="columns is-mobile is-variable is-2 pair-videos">
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_human_cube_drawer_demo.mp4" type="video/mp4"></video></div>
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_human_cube_drawer_exec.mp4" type="video/mp4"></video></div>
+        </div>
+        <p class="pair-task has-text-centered">&ldquo;Pick up the black cube and place it in the top drawer&rdquo;</p>
+      </div>
+      <div class="video-content sync-group" id="demo-ai">
+        <div class="columns is-mobile is-variable is-2 pair-videos">
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_ai_cube_plate_demo.mp4" type="video/mp4"></video></div>
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_ai_cube_plate_exec.mp4" type="video/mp4"></video></div>
+        </div>
+        <p class="pair-task has-text-centered">&ldquo;Pick up the black cube and place it in the plate&rdquo;</p>
+        <div class="columns is-mobile is-variable is-2 pair-videos">
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_ai_banana_plate_demo.mp4" type="video/mp4"></video></div>
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_ai_banana_plate_exec.mp4" type="video/mp4"></video></div>
+        </div>
+        <p class="pair-task has-text-centered">&ldquo;Pick up the banana and place it in the plate&rdquo;</p>
+      </div>
+      <div class="video-content sync-group" id="demo-sim">
+        <div class="columns is-mobile is-variable is-2 pair-videos">
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_sim_cube_plate_demo.mp4" type="video/mp4"></video></div>
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_sim_cube_plate_exec.mp4" type="video/mp4"></video></div>
+        </div>
+        <p class="pair-task has-text-centered">&ldquo;Pick up the black cube and place it in the plate&rdquo;</p>
+        <div class="columns is-mobile is-variable is-2 pair-videos">
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_sim_banana_plate_demo.mp4" type="video/mp4"></video></div>
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_sim_banana_plate_exec.mp4" type="video/mp4"></video></div>
+        </div>
+        <p class="pair-task has-text-centered">&ldquo;Pick up the banana and place it in the plate&rdquo;</p>
+      </div>
+      <div class="video-content sync-group" id="demo-robot">
+        <div class="columns is-mobile is-variable is-2 pair-videos">
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_robot_cube_drawer_demo.mp4" type="video/mp4"></video></div>
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_robot_cube_drawer_exec.mp4" type="video/mp4"></video></div>
+        </div>
+        <p class="pair-task has-text-centered">&ldquo;Pick up the black cube and place it in the top drawer&rdquo;</p>
+        <div class="columns is-mobile is-variable is-2 pair-videos">
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_robot_banana_plate_demo.mp4" type="video/mp4"></video></div>
+          <div class="column"><video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/pair_robot_banana_plate_exec.mp4" type="video/mp4"></video></div>
+        </div>
+        <p class="pair-task has-text-centered">&ldquo;Pick up the banana and place it in the plate&rdquo;</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Comparison to baselines. -->
+<section class="section" id="comparison">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Comparison to Baselines</h2>
+
+    <h3 class="title is-4 cmp-title">1. Real Robot</h3>
+    <div class="video-tabs" id="real">
+      <div class="tabs is-centered is-boxed">
+        <ul>
+          <li class="is-active" data-target="real-cube_bowl"><a>Cube-Bowl</a></li>
+          <li data-target="real-banana_top"><a>Banana-Top</a></li>
+          <li data-target="real-banana_in"><a>Banana-Drawer</a></li>
+          <li data-target="real-marker_plate"><a>Marker-Plate</a></li>
+          <li data-target="real-cube_drawer"><a>Cube-Drawer</a></li>
+          <li data-target="real-banana_plate"><a>Banana-Plate</a></li>
+          <li data-target="real-cube_plate"><a>Cube-Plate</a></li>
+        </ul>
+      </div>
+      <div class="video-content sync-group is-active" id="real-cube_bowl">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_cube_bowl_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_cube_bowl_univla.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_cube_bowl_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_cube_bowl_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+      <div class="video-content sync-group" id="real-banana_top">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_banana_top_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_banana_top_univla.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_banana_top_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_banana_top_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+      <div class="video-content sync-group" id="real-banana_in">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_banana_in_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_banana_in_univla.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_banana_in_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_banana_in_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+      <div class="video-content sync-group" id="real-marker_plate">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_marker_plate_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_marker_plate_univla.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_marker_plate_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_marker_plate_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+      <div class="video-content sync-group" id="real-cube_drawer">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_cube_drawer_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_cube_drawer_univla.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_cube_drawer_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_cube_drawer_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+      <div class="video-content sync-group" id="real-banana_plate">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_banana_plate_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_banana_plate_univla.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_banana_plate_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_banana_plate_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+      <div class="video-content sync-group" id="real-cube_plate">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_cube_plate_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_cube_plate_univla.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_cube_plate_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-6">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/real_cube_plate_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="title is-4 cmp-title">2. Simulation</h3>
+    <div class="video-tabs" id="sim">
+      <div class="tabs is-centered is-boxed">
+        <ul>
+          <li class="is-active" data-target="sim-mugs_plates"><a>Mugs-Plates</a></li>
+          <li data-target="sim-drawer_bowl"><a>Drawer-Bowl</a></li>
+          <li data-target="sim-soup_basket"><a>Soup-Basket</a></li>
+          <li data-target="sim-bowl_plate"><a>Bowl-Plate</a></li>
+          <li data-target="sim-butter_basket"><a>Butter-Basket</a></li>
+          <li data-target="sim-block_stack"><a>Block-Stack</a></li>
+        </ul>
+      </div>
+      <div class="video-content sync-group is-active" id="sim-mugs_plates">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_mugs_plates_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_mugs_plates_univla.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_mugs_plates_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">Task Prior (open-loop)</h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_mugs_plates_taskprior.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_mugs_plates_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+      <div class="video-content sync-group" id="sim-drawer_bowl">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_drawer_bowl_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_drawer_bowl_univla.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_drawer_bowl_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">Task Prior (open-loop)</h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_drawer_bowl_taskprior.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_drawer_bowl_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+      <div class="video-content sync-group" id="sim-soup_basket">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_soup_basket_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_soup_basket_univla.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_soup_basket_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">Task Prior (open-loop)</h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_soup_basket_taskprior.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_soup_basket_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+      <div class="video-content sync-group" id="sim-bowl_plate">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_bowl_plate_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_bowl_plate_univla.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_bowl_plate_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">Task Prior (open-loop)</h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_bowl_plate_taskprior.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_bowl_plate_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+      <div class="video-content sync-group" id="sim-butter_basket">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_butter_basket_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_butter_basket_univla.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_butter_basket_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">Task Prior (open-loop)</h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_butter_basket_taskprior.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_butter_basket_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+      <div class="video-content sync-group" id="sim-block_stack">
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub><span class="cite">(Black et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_block_stack_pi0.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">UniVLA<span class="cite">(Bu et al. 2025)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_block_stack_univla.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">DemoDiffusion<span class="cite">(Park et al. 2026)</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_block_stack_demodiffusion.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+        <div class="columns is-mobile is-centered is-variable is-2 cmp-row">
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name">Task Prior (open-loop)</h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_block_stack_taskprior.mp4" type="video/mp4"></video>
+          </div>
+          <div class="column is-4">
+            <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+            <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/sim_block_stack_ours.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="title is-4 cmp-title">3. Comparison with Frontier LLM Reasoning</h3>
+    <div class="columns is-mobile is-variable is-2 sync-group">
+      <div class="column">
+        <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub> + Claude Opus 5.5</h4>
+        <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/llm_tomato_claude.mp4" type="video/mp4"></video>
+        <p class="rate has-text-centered">Inference rate: 0.20 Hz</p>
+      </div>
+      <div class="column">
+        <h4 class="title is-6 has-text-centered method-name">&pi;<sub>0</sub> + GPT-6 Astra</h4>
+        <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/llm_tomato_astra.mp4" type="video/mp4"></video>
+        <p class="rate has-text-centered">Inference rate: 0.26 Hz</p>
+      </div>
+      <div class="column">
+        <h4 class="title is-6 has-text-centered method-name"><span class="ours">DemoPrior</span></h4>
+        <video class="gif" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback><source data-src="./static/videos/clips/llm_tomato_ours.mp4" type="video/mp4"></video>
+        <p class="rate ours-rate has-text-centered">Inference rate: 28.8 Hz</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <!-- Replace XXXX.XXXXX with the arXiv identifier once the preprint is posted. -->
+    <pre><code>@article{liu2026demoprior,
+  title   = {DemoPrior: Learning a One-Shot Demo-to-Action Policy for Unseen Robot Tasks},
+  author  = {Liu, Minghao and Zhang, Xueyi and Bista, Hrishika and Wang, Kai and
+             Wang, Tianyi and Cheng, Jielong and Li, Lei and Zhao, Xun},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</code></pre>
+  </div>
+</section>
+
+
+<section class="section" id="Acknowledgements">
+  <div class="container is-max-desktop content">
+    <h2 class="title">Acknowledgements</h2>
+    <p>The authors acknowledge the University of Virginia School of Engineering &amp; Applied Science and the Department of Mechanical and Aerospace Engineering at the University of Virginia for startup support. X.Z. also acknowledges the UVA Comprehensive Cancer Center Accelerating Innovation Fund.</p>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <p>
+        This page was built using the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project page template,
+        which is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
