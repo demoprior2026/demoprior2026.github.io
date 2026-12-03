@@ -59,8 +59,11 @@ h2 + .cmp-title { margin-top: 0; }
 .anim-video { display: block; width: 100%; height: auto; }
 #method .anim-video { margin-top: 1.5rem; }
 
-video.gif { pointer-events: none; display: block; width: 100%; }
+video.gif { pointer-events: none; display: block; width: 100%; background-size: 100% 100%; background-repeat: no-repeat; }
 video.gif::-webkit-media-controls { display: none !important; }
 
 .rate { color: #000; margin-top: 0.4rem; font-size: 0.95rem; }
 .ours-rate { font-weight: 600; }
+
+.publication-authors a { color: #000 !important; text-decoration: none; }
+.publication-authors a:hover { text-decoration: underline; }
